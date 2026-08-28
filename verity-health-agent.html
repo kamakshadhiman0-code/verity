@@ -1,0 +1,539 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Verity — Honest Health Guidance</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;1,9..144,500&family=Inter:wght@400;500;600&family=IBM+Plex+Mono:wght@500;600&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --paper: #F2F6F3;
+    --paper-alt: #E7EEE9;
+    --ink: #16241F;
+    --ink-soft: #4B5D56;
+    --vital: #1F6F5C;
+    --vital-dark: #123F34;
+    --flaw: #AF3B2A;
+    --flaw-soft: #F5E1DC;
+    --good: #3B7D53;
+    --good-soft: #E1EEE2;
+    --line: #D2DAD3;
+    --radius: 14px;
+  }
+  *{box-sizing:border-box;}
+  html,body{height:100%;}
+  body{
+    margin:0;
+    background:var(--paper);
+    color:var(--ink);
+    font-family:'Inter', sans-serif;
+    display:flex;
+    justify-content:center;
+  }
+  .app-shell{
+    width:100%;
+    max-width:760px;
+    min-height:100vh;
+    display:flex;
+    flex-direction:column;
+  }
+
+  /* ---------- Header ---------- */
+  header{
+    padding:22px 20px 16px;
+    border-bottom:1px solid var(--line);
+    display:flex;
+    align-items:center;
+    justify-content:space-between;
+    gap:12px;
+  }
+  .brand{ display:flex; align-items:center; gap:10px; }
+  .brand svg{ width:34px; height:34px; flex-shrink:0; }
+  .brand-text h1{
+    font-family:'Fraunces', serif;
+    font-weight:600;
+    font-size:22px;
+    margin:0;
+    letter-spacing:-0.01em;
+  }
+  .brand-text p{
+    margin:2px 0 0;
+    font-size:12.5px;
+    color:var(--ink-soft);
+  }
+  #resetBtn{
+    border:1px solid var(--line);
+    background:transparent;
+    color:var(--ink-soft);
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    letter-spacing:0.04em;
+    padding:7px 12px;
+    border-radius:20px;
+    cursor:pointer;
+    text-transform:uppercase;
+    transition:all .15s ease;
+  }
+  #resetBtn:hover{ border-color:var(--vital); color:var(--vital); }
+
+  .pulse-path{
+    stroke:var(--vital);
+    stroke-width:2;
+    fill:none;
+    stroke-linecap:round;
+    stroke-linejoin:round;
+    stroke-dasharray:120;
+    stroke-dashoffset:120;
+    animation:draw 1.1s ease forwards;
+  }
+  @keyframes draw{ to{ stroke-dashoffset:0; } }
+
+  /* ---------- Chat area ---------- */
+  main{
+    flex:1;
+    overflow-y:auto;
+    padding:20px;
+    display:flex;
+    flex-direction:column;
+    gap:16px;
+  }
+  .empty-state{
+    margin:auto 0;
+    text-align:center;
+    padding:20px 10px;
+  }
+  .empty-state h2{
+    font-family:'Fraunces', serif;
+    font-style:italic;
+    font-weight:500;
+    font-size:21px;
+    max-width:420px;
+    margin:0 auto 10px;
+    color:var(--ink);
+  }
+  .empty-state p{
+    color:var(--ink-soft);
+    font-size:14px;
+    max-width:380px;
+    margin:0 auto 18px;
+    line-height:1.5;
+  }
+  .chips{
+    display:flex;
+    flex-wrap:wrap;
+    gap:8px;
+    justify-content:center;
+  }
+  .chip{
+    border:1px solid var(--line);
+    background:#fff;
+    color:var(--ink-soft);
+    font-size:12.5px;
+    padding:8px 13px;
+    border-radius:20px;
+    cursor:pointer;
+    transition:all .15s ease;
+  }
+  .chip:hover{ border-color:var(--vital); color:var(--vital-dark); }
+
+  .msg{ max-width:88%; display:flex; flex-direction:column; }
+  .msg.user{ align-self:flex-end; align-items:flex-end; }
+  .msg.assistant{ align-self:flex-start; align-items:stretch; width:88%; }
+
+  .bubble-user{
+    background:var(--vital);
+    color:var(--paper);
+    padding:11px 15px;
+    border-radius:16px 16px 4px 16px;
+    font-size:14.5px;
+    line-height:1.5;
+  }
+
+  .card{
+    background:var(--paper-alt);
+    border:1px solid var(--line);
+    border-left:3px solid var(--vital);
+    border-radius:4px var(--radius) var(--radius) var(--radius);
+    padding:15px 17px;
+  }
+  .card .reply{
+    font-size:14.5px;
+    line-height:1.55;
+    color:var(--ink);
+    margin:0;
+  }
+
+  .pulse-divider{ width:100%; height:14px; margin:13px 0; opacity:0.8; }
+  .pulse-divider path{
+    stroke:var(--ink-soft);
+    stroke-width:1.4;
+    fill:none;
+  }
+
+  .severity-row{
+    display:flex;
+    align-items:center;
+    gap:10px;
+    margin-bottom:14px;
+  }
+  .severity-label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    color:var(--ink-soft);
+    text-transform:uppercase;
+    white-space:nowrap;
+  }
+  .severity-track{
+    position:relative;
+    flex:1;
+    height:6px;
+    border-radius:4px;
+    background:linear-gradient(90deg, var(--good) 0%, #D8C25A 50%, var(--flaw) 100%);
+  }
+  .severity-marker{
+    position:absolute;
+    top:50%;
+    width:11px; height:11px;
+    background:#fff;
+    border:2px solid var(--ink);
+    border-radius:50%;
+    transform:translate(-50%,-50%);
+  }
+  .severity-num{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:11px;
+    color:var(--ink);
+    white-space:nowrap;
+  }
+
+  .section-block{ margin-top:12px; }
+  .section-block .label{
+    font-family:'IBM Plex Mono', monospace;
+    font-size:10.5px;
+    letter-spacing:0.06em;
+    text-transform:uppercase;
+    display:flex;
+    align-items:center;
+    gap:6px;
+    margin-bottom:7px;
+  }
+  .label.flag{ color:var(--flaw); }
+  .label.good{ color:var(--good); }
+  .section-block ul{
+    margin:0;
+    padding-left:0;
+    list-style:none;
+    display:flex;
+    flex-direction:column;
+    gap:6px;
+  }
+  .section-block li{
+    font-size:13.5px;
+    line-height:1.45;
+    padding:8px 10px;
+    border-radius:8px;
+  }
+  .flag-block li{ background:var(--flaw-soft); color:#5A2116; }
+  .good-block li{ background:var(--good-soft); color:#1F4A2E; }
+
+  .typing{
+    display:flex; gap:5px; padding:6px 2px;
+  }
+  .typing span{
+    width:6px; height:6px; border-radius:50%;
+    background:var(--vital); opacity:.4;
+    animation:bounce 1.1s infinite ease-in-out;
+  }
+  .typing span:nth-child(2){ animation-delay:.15s; }
+  .typing span:nth-child(3){ animation-delay:.3s; }
+  @keyframes bounce{ 0%,60%,100%{ transform:translateY(0); opacity:.4;} 30%{ transform:translateY(-4px); opacity:1;} }
+
+  /* ---------- Input ---------- */
+  .input-row{
+    border-top:1px solid var(--line);
+    padding:14px 20px;
+    display:flex;
+    gap:10px;
+    align-items:flex-end;
+  }
+  #userInput{
+    flex:1;
+    resize:none;
+    border:1px solid var(--line);
+    border-radius:12px;
+    padding:11px 13px;
+    font-family:'Inter', sans-serif;
+    font-size:14px;
+    line-height:1.4;
+    max-height:120px;
+    background:#fff;
+    color:var(--ink);
+  }
+  #userInput:focus{ outline:2px solid var(--vital); outline-offset:1px; }
+  #sendBtn{
+    background:var(--vital);
+    color:var(--paper);
+    border:none;
+    border-radius:12px;
+    padding:0 18px;
+    height:42px;
+    font-family:'Inter', sans-serif;
+    font-weight:600;
+    font-size:13.5px;
+    cursor:pointer;
+    transition:background .15s ease;
+  }
+  #sendBtn:hover{ background:var(--vital-dark); }
+  #sendBtn:disabled{ opacity:.5; cursor:not-allowed; }
+
+  .disclaimer{
+    text-align:center;
+    font-size:11px;
+    color:var(--ink-soft);
+    padding:0 20px 14px;
+    line-height:1.4;
+  }
+
+  @media (prefers-reduced-motion: reduce){
+    .pulse-path{ animation:none; stroke-dashoffset:0; }
+    .typing span{ animation:none; }
+  }
+</style>
+</head>
+<body>
+<div class="app-shell">
+
+  <header>
+    <div class="brand">
+      <svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">
+        <path class="pulse-path" d="M2 20 H12 L16 8 L22 32 L26 20 H38"/>
+      </svg>
+      <div class="brand-text">
+        <h1>Verity</h1>
+        <p>Honest health guidance — flags what's off, names what's better.</p>
+      </div>
+    </div>
+    <button id="resetBtn">New chat</button>
+  </header>
+
+  <main id="chatMain">
+    <div class="empty-state" id="emptyState">
+      <h2>Tell Verity what you're doing, eating, or feeling — it'll say plainly what's working and what isn't.</h2>
+      <p>Every reply separates <strong>flags</strong> (what's likely working against your health) from a <strong>better path</strong> (a concrete, realistic swap) — with a quick severity read so you know what to prioritize.</p>
+      <div class="chips">
+        <button class="chip" data-msg="I usually skip breakfast and have my first coffee around 11am">Skipping breakfast</button>
+        <button class="chip" data-msg="I've been sleeping about 4-5 hours a night for the last few weeks because of work">Cutting sleep short</button>
+        <button class="chip" data-msg="I run 5k most mornings and eat mostly home-cooked meals">A habit I think is healthy</button>
+        <button class="chip" data-msg="I drink 4-5 cups of coffee and a couple energy drinks most days to get through work">Heavy caffeine use</button>
+      </div>
+    </div>
+  </main>
+
+  <div class="input-row">
+    <textarea id="userInput" rows="1" placeholder="Describe a habit, meal, routine, or how you're feeling..."></textarea>
+    <button id="sendBtn">Send</button>
+  </div>
+  <div class="disclaimer">
+    Verity gives general wellness guidance — it does not diagnose conditions or replace a doctor. In a medical emergency, contact local emergency services.
+  </div>
+</div>
+
+<script>
+const chatMain = document.getElementById('chatMain');
+const emptyState = document.getElementById('emptyState');
+const userInput = document.getElementById('userInput');
+const sendBtn = document.getElementById('sendBtn');
+const resetBtn = document.getElementById('resetBtn');
+
+let history = []; // {role: 'user'|'assistant', text: string}
+
+const SYSTEM_PROMPT = `You are Verity, a supportive everyday-wellness assistant embedded in a chat app. You discuss general lifestyle topics: sleep, food and eating patterns, movement/exercise, hydration, caffeine, stress, screen time, and everyday routines.
+
+Your defining trait: you are honest, not just encouraging. When something the person describes works against their health, you say so plainly and specifically. When something is already a good pattern, you say that plainly too. You never soften a real flag into vague positivity, and you never invent a flag where none exists.
+
+Hard safety rules, always follow:
+- You do not diagnose medical or mental health conditions, interpret symptoms as a specific illness, or recommend medications, supplements, or dosages.
+- You never give specific calorie targets, weight-loss numbers, restrictive diet plans, or body-weight goals. Discuss eating patterns qualitatively (timing, variety, consistency), never in numeric restriction terms.
+- If the message describes symptoms that could be serious (chest pain, trouble breathing, fainting, severe or persistent pain, sudden neurological symptoms, etc.), your reply must recommend prompt professional/medical evaluation, and flags/better_path should be empty.
+- If the message shows signs of disordered eating, self-harm, suicidal thinking, or substance abuse crisis, do NOT produce flags or a better_path. Respond only with a caring, plain-language reply that encourages the person to reach out to a doctor, therapist, or a crisis line appropriate to their country, and stop there.
+- Never shame the person. Flags describe the habit and its effect, not the person's character.
+- Keep the "reply" conversational and short (2-4 sentences max).
+- flags and better_path items must be short (under ~16 words each), concrete, and specific to what the person actually said — never generic filler.
+- If nothing concerning was described, flags must be an empty array. If there's nothing more to add beyond what they're already doing well, better_path must be an empty array.
+- severity is an integer 0-100 estimating how much the described pattern works against general health if it continues (0 = clearly healthy pattern, 100 = serious ongoing risk). Use null only for pure greetings/questions with no describable habit.
+
+Respond with ONLY a raw JSON object, no markdown code fences, no text outside the JSON, matching exactly this shape:
+{"reply": "string", "severity": number or null, "flags": ["string", ...], "better_path": ["string", ...]}`;
+
+function scrollToBottom(){
+  chatMain.scrollTop = chatMain.scrollHeight;
+}
+
+function addUserBubble(text){
+  emptyState.style.display = 'none';
+  const wrap = document.createElement('div');
+  wrap.className = 'msg user';
+  wrap.innerHTML = `<div class="bubble-user"></div>`;
+  wrap.querySelector('.bubble-user').textContent = text;
+  chatMain.appendChild(wrap);
+  scrollToBottom();
+}
+
+function addTypingIndicator(){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg assistant';
+  wrap.id = 'typingIndicator';
+  wrap.innerHTML = `<div class="card"><div class="typing"><span></span><span></span><span></span></div></div>`;
+  chatMain.appendChild(wrap);
+  scrollToBottom();
+}
+
+function removeTypingIndicator(){
+  const el = document.getElementById('typingIndicator');
+  if(el) el.remove();
+}
+
+function escapeHtml(str){
+  const d = document.createElement('div');
+  d.textContent = str;
+  return d.innerHTML;
+}
+
+function renderAssistant(data){
+  const wrap = document.createElement('div');
+  wrap.className = 'msg assistant';
+
+  const card = document.createElement('div');
+  card.className = 'card';
+
+  const replyEl = document.createElement('p');
+  replyEl.className = 'reply';
+  replyEl.textContent = data.reply || "";
+  card.appendChild(replyEl);
+
+  const hasFlags = Array.isArray(data.flags) && data.flags.length > 0;
+  const hasBetter = Array.isArray(data.better_path) && data.better_path.length > 0;
+  const hasSeverity = typeof data.severity === 'number';
+
+  if(hasFlags || hasBetter || hasSeverity){
+    const divider = document.createElement('svg');
+    divider.setAttribute('viewBox','0 0 300 14');
+    divider.className = 'pulse-divider';
+    divider.innerHTML = `<path d="M0 7 H120 L128 1 L136 13 L144 7 H300"/>`;
+    card.appendChild(divider);
+  }
+
+  if(hasSeverity){
+    const row = document.createElement('div');
+    row.className = 'severity-row';
+    const pct = Math.max(0, Math.min(100, data.severity));
+    row.innerHTML = `
+      <span class="severity-label">Read</span>
+      <div class="severity-track"><div class="severity-marker" style="left:${pct}%"></div></div>
+      <span class="severity-num">${pct}/100</span>
+    `;
+    card.appendChild(row);
+  }
+
+  if(hasFlags){
+    const block = document.createElement('div');
+    block.className = 'section-block';
+    block.innerHTML = `<div class="label flag">⚠ Flagged</div>
+      <ul class="flag-block">${data.flags.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`;
+    card.appendChild(block);
+  }
+
+  if(hasBetter){
+    const block = document.createElement('div');
+    block.className = 'section-block';
+    block.innerHTML = `<div class="label good">✓ Better path</div>
+      <ul class="good-block">${data.better_path.map(f => `<li>${escapeHtml(f)}</li>`).join('')}</ul>`;
+    card.appendChild(block);
+  }
+
+  wrap.appendChild(card);
+  chatMain.appendChild(wrap);
+  scrollToBottom();
+}
+
+async function sendMessage(text){
+  if(!text.trim()) return;
+  addUserBubble(text);
+  history.push({role:'user', text});
+  userInput.value = '';
+  userInput.style.height = 'auto';
+  sendBtn.disabled = true;
+  addTypingIndicator();
+
+  try{
+    const apiMessages = history.map(h => ({role: h.role, content: h.text}));
+
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: SYSTEM_PROMPT,
+        messages: apiMessages
+      })
+    });
+
+    const data = await response.json();
+    removeTypingIndicator();
+
+    const rawText = (data.content || [])
+      .map(block => block.type === 'text' ? block.text : '')
+      .join('\n')
+      .trim();
+
+    let parsed;
+    try{
+      const cleaned = rawText.replace(/```json|```/g, '').trim();
+      parsed = JSON.parse(cleaned);
+    }catch(e){
+      parsed = { reply: rawText || "I couldn't quite process that — could you rephrase?", severity: null, flags: [], better_path: [] };
+    }
+
+    history.push({role:'assistant', text: JSON.stringify(parsed)});
+    renderAssistant(parsed);
+
+  }catch(err){
+    removeTypingIndicator();
+    renderAssistant({
+      reply: "Something went wrong reaching the assistant. Please try again in a moment.",
+      severity: null, flags: [], better_path: []
+    });
+    console.error(err);
+  }finally{
+    sendBtn.disabled = false;
+  }
+}
+
+sendBtn.addEventListener('click', () => sendMessage(userInput.value));
+userInput.addEventListener('keydown', (e) => {
+  if(e.key === 'Enter' && !e.shiftKey){
+    e.preventDefault();
+    sendMessage(userInput.value);
+  }
+});
+userInput.addEventListener('input', () => {
+  userInput.style.height = 'auto';
+  userInput.style.height = Math.min(userInput.scrollHeight, 120) + 'px';
+});
+
+document.querySelectorAll('.chip').forEach(chip => {
+  chip.addEventListener('click', () => sendMessage(chip.dataset.msg));
+});
+
+resetBtn.addEventListener('click', () => {
+  history = [];
+  chatMain.innerHTML = '';
+  chatMain.appendChild(emptyState);
+  emptyState.style.display = 'block';
+});
+</script>
+</body>
+</html>
